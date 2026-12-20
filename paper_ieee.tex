@@ -1,0 +1,148 @@
+
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\title{A Lifecycle Governance Framework for AI-Based Payment Fraud Detection}
+\author{\IEEEauthorblockN{Usama Yousuf Khan}
+\IEEEauthorblockA{FAST National University of Computer and Emerging Sciences\\
+Karachi, Pakistan\\
+Roll No. 25K-7633}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Machine-learning fraud detection can help banks and payment processors identify suspicious card and digital-payment transactions, but model errors also create customer, operational, privacy and security risks. This paper presents a practical lifecycle governance framework for a representative payment-fraud detection system. The framework connects accountable ownership, risk assessment, approval gates, operational controls, human review, monitoring and incident response. It maps the proposed controls to the GOVERN, MAP, MEASURE and MANAGE functions of the NIST AI Risk Management Framework (AI RMF), and discusses alignment with ISO/IEC 42001 and relevant financial-sector guidance. A reproducible proof-of-concept uses synthetic transaction data and a Random Forest baseline to demonstrate performance and group-level error monitoring. On a held-out synthetic test set of 3,000 records, the baseline achieved 0.633 ROC-AUC, 0.082 precision and 0.208 recall at a 0.50 threshold. These results are intentionally reported as a limited demonstration, not as evidence of production readiness. The contribution is an integrated, auditable governance workflow and a small executable demonstration showing how model metrics can be connected to risk ownership and review.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI governance, fraud detection, model risk management, fairness, NIST AI RMF, payment systems.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Banks and payment processors increasingly use machine-learning models to score transactions for potential fraud. A model output may contribute to approving a payment, declining it, requesting additional authentication or sending it for manual review. A missed fraud event can cause financial loss, while a false positive can inconvenience a legitimate customer and reduce trust. Consequently, model accuracy alone is not a sufficient measure of responsible deployment.
+
+The governance challenge is lifecycle-wide. Risks can arise from incomplete or incorrectly labelled data, changing fraud patterns, opaque decisions, privacy violations, adversarial manipulation, unclear ownership and operational outages. A model may perform well during development but degrade after deployment. Further, a technically accurate model can still create unacceptable customer friction if its threshold is poorly selected.
+
+This paper proposes a practical governance framework for a representative card or digital-payment fraud detection system. Its objectives are to: (1) describe the system and its lifecycle; (2) identify and assess material AI risks; (3) assign roles and approval responsibilities; (4) map risks to controls and monitoring metrics; and (5) define incident response and standards alignment. The scope is governance and an educational prototype, not a production banking integration or legal opinion.
+
+\section{Related Standards and Context}
+The NIST AI RMF 1.0 organizes risk management around GOVERN, MAP, MEASURE and MANAGE \cite{nist}. GOVERN establishes policies, accountability and culture; MAP documents context, intended purpose and impacts; MEASURE evaluates and monitors risks; and MANAGE prioritizes and treats them. These functions provide the organizing structure for this work.
+
+ISO/IEC 42001:2023 specifies requirements and guidance for an AI management system, including leadership, planning, operation, performance evaluation and continual improvement \cite{iso}. It supports institutionalizing governance processes rather than treating model review as a one-time activity.
+
+For Pakistan, financial institutions should assess the applicability of State Bank of Pakistan (SBP) technology governance and risk-management requirements. The Enterprise Technology Governance \& Risk Management Framework provides relevant technology-risk context \cite{sbp2017}. SBP also issued a Technology Risk Management Framework for Payment Institutions in 2025; applicability depends on the institution and regulated activity \cite{sbp2025}. The EU AI Act is included as a jurisdiction-specific reference, not as a claim that every fraud model is high-risk. Its Annex III creditworthiness category expressly excludes AI systems used for detecting financial fraud; other provisions and legal obligations may still apply depending on purpose and context \cite{euai}.
+
+\section{System Description and Method}
+\subsection{Representative Transaction Workflow}
+The assumed workflow is: transaction event intake; schema and data-quality validation; feature processing; model scoring; decision-policy application; logging; and outcome monitoring. Example features include transaction amount, recent transaction velocity, distance from usual location, night-time indicator, international indicator and new-device indicator. Identifiers should be tokenized or otherwise protected, and only data justified by the approved purpose should be used.
+
+The model produces a risk score. A separately governed decision policy maps that score and other approved rules to approval, additional authentication, manual review or decline. The model must not independently define customer treatment. The institution remains accountable for thresholds, exceptions, human oversight and recourse.
+
+\subsection{Risk Assessment}
+Risks are assessed using a qualitative 1--5 likelihood and 1--5 impact scale. The inherent score is their product. Suggested bands are 1--4 Low, 5--9 Medium, 10--16 High and 17--25 Critical. These are illustrative starting points; a bank must calibrate them to its risk appetite and evidence.
+
+\begin{table}[t]
+\caption{Priority Risks and Example Controls}
+\label{tab:risks}
+\centering
+\footnotesize
+\begin{tabular}{p{0.22\columnwidth}p{0.34\columnwidth}p{0.34\columnwidth}}
+\toprule
+Risk & Potential impact & Example control\\
+\midrule
+Data quality & Incorrect scores from missing or noisy labels & Validation, lineage and label sampling\\
+Fairness & Unequal false-positive burden & Segment testing and human review\\
+Drift & Reduced detection as fraud changes & Drift alerts and revalidation\\
+Explainability & Decisions difficult to review or contest & Reason codes and dispute process\\
+Privacy & Excessive use or disclosure of transaction data & Minimisation, encryption and access control\\
+Security & Evasion, poisoning or interface attack & Threat modelling and secure pipelines\\
+Accountability & Unclear ownership of model decisions & Named owner, RACI and approval gates\\
+Operational resilience & Outage or excessive latency & Fallback, rollback and recovery testing\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Governance Structure}
+The Board or executive risk committee approves risk appetite and receives material reporting. An AI Governance Committee reviews use cases, exceptions and material changes. A business/model owner is accountable for intended purpose, outcomes and lifecycle controls. Development and MLOps teams build and operate the model. Independent model risk management validates performance, robustness and limitations. Compliance, privacy, cybersecurity, fraud operations and internal audit provide specialist challenge and assurance.
+
+\section{Proposed Governance Framework}
+The framework has six connected stages:
+\begin{enumerate}
+\item \textbf{Use-case approval:} document purpose, affected stakeholders, decision impact, data sources, alternatives and accountable owner.
+\item \textbf{Data and development governance:} maintain data inventory, provenance, quality checks, feature rationale, experiment records and privacy/security reviews.
+\item \textbf{Independent validation:} assess performance, calibration, robustness, fairness, explainability, limitations and threshold sensitivity before release.
+\item \textbf{Production approval:} require signed risk acceptance, operational readiness, monitoring, human oversight, rollback and incident plans.
+\item \textbf{Continuous monitoring:} review fraud outcomes, false positives, drift, customer impact, security events, latency and availability.
+\item \textbf{Change or retirement:} reassess material changes, revalidate, update documentation and securely decommission obsolete models.
+\end{enumerate}
+
+\begin{table}[t]
+\caption{Governance Mapping to NIST AI RMF}
+\label{tab:nist}
+\centering
+\footnotesize
+\begin{tabular}{p{0.22\columnwidth}p{0.68\columnwidth}}
+\toprule
+NIST function & Proposed implementation\\
+\midrule
+GOVERN & AI policy, named model owner, committee oversight, RACI, approval gates and audit trail\\
+MAP & Intended purpose, data flow, stakeholders, customer impact and third-party dependencies\\
+MEASURE & Independent validation, precision/recall, false-positive rate, fairness analysis, drift and security testing\\
+MANAGE & Risk treatment, release conditions, fallback, incident response, remediation and retirement\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Controls must be evidenced. For example, a fairness policy should produce periodic segment-level error reports and documented investigations; a security policy should produce threat models, test results and incident records. The accompanying repository includes a starter risk register with owners and example treatments.
+
+\section{Prototype and Experimental Demonstration}
+\subsection{Data and Model}
+A small reproducible prototype was implemented in Python. The generator creates 12,000 synthetic transaction records. Features include amount, transaction velocity, distance, night-time, international and new-device indicators. An illustrative customer-group label is retained only for audit and excluded from model inputs. A stratified 75/25 train-test split and a Random Forest classifier are used. The decision threshold is fixed at 0.50 for this baseline demonstration.
+
+\subsection{Results}
+The held-out set contains 3,000 records, with approximately 3.2\% fraud prevalence. Table \ref{tab:results} reports the observed results. Precision is low (0.082), indicating that many alerts are false positives; recall is 0.208, indicating that the baseline misses most positive cases at this threshold. ROC-AUC is 0.633. These results demonstrate why governance must monitor customer friction and missed fraud together and why this baseline should not be deployed.
+
+\begin{table}[t]
+\caption{Synthetic Holdout Results at Threshold 0.50}
+\label{tab:results}
+\centering
+\footnotesize
+\begin{tabular}{lr}
+\toprule
+Measure & Observed value\\
+\midrule
+Test records & 3,000\\
+Fraud prevalence & 3.2\%\\
+Precision & 0.082\\
+Recall & 0.208\\
+F1 score & 0.118\\
+ROC-AUC & 0.633\\
+False-positive rate & 0.077\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The group-level audit reports false-positive rates of approximately 0.077 for each of the three illustrative groups, while recall differs across groups. These small differences should not be over-interpreted: the synthetic labels, sample sizes and data-generating process are simplified. In a real institution, analysis would require lawful and justified data, confidence intervals, sufficient sample sizes, contextual review and careful assessment of proxy variables. Group metrics are diagnostic signals, not proof of discrimination or causation.
+
+\section{Monitoring and Incident Response}
+Monitoring should combine model, customer, operational and governance indicators. Core measures include precision, recall, false-positive rate, fraud loss rate, approval rate, population stability, p95 scoring latency, service availability, segment-level error gaps, human override rate and customer appeal outcomes. Metrics should be reviewed at defined frequencies and interpreted with label delay, transaction mix and statistical uncertainty. Thresholds must be institution-approved rather than treated as universal constants.
+
+An incident workflow comprises: (1) detect and log; (2) triage affected model versions, channels and customers; (3) contain through rollback, approved fallback or manual review; (4) investigate while preserving logs; (5) remediate and independently test; (6) communicate as required by applicable policy and law; and (7) recover under enhanced monitoring and document lessons learned. Severe incidents should be escalated to the designated executive, cybersecurity, compliance and model-risk functions.
+
+\section{Limitations and Discussion}
+The prototype uses synthetic data and a simple baseline; it does not establish real-world fraud performance, fairness or regulatory compliance. The reported metrics are intentionally modest and should motivate threshold analysis, stronger feature engineering, calibration, model comparison and additional validation—not performance claims. The governance framework is a reusable starting point, but each institution must tailor it to its business model, jurisdiction, payment channels, data permissions and risk appetite. The standards mapping is high-level and is not a clause-by-clause certification assessment.
+
+\section{Conclusion}
+This paper presented a lifecycle governance framework for AI-based payment fraud detection and an executable synthetic-data demonstration. The framework connects accountable ownership, impact mapping, independent measurement, risk treatment, human oversight, monitoring and incident response. The prototype illustrates how model performance and group-level error indicators can feed governance review. The central conclusion is that fraud detection must be governed as an institutional decision process, not merely as a predictive model. Future work should evaluate threshold costs, calibration, drift simulation, confidence intervals and stronger baselines using appropriately governed data.
+
+\begin{thebibliography}{00}
+\bibitem{nist} National Institute of Standards and Technology, ``Artificial Intelligence Risk Management Framework (AI RMF 1.0),'' NIST AI 100-1, Jan. 2023, doi: 10.6028/NIST.AI.100-1.
+\bibitem{iso} ISO/IEC, ``ISO/IEC 42001:2023 Information technology -- Artificial intelligence -- Management system,'' 2023.
+\bibitem{euai} European Union, ``Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act),'' 2024.
+\bibitem{sbp2017} State Bank of Pakistan, ``Enterprise Technology Governance \& Risk Management Framework for Financial Institutions,'' BPRD Circular No. 05 of 2017.
+\bibitem{sbp2025} State Bank of Pakistan, ``Technology Risk Management Framework for Payment Institutions,'' PSPOD Circular No. 04 of 2025.
+\end{thebibliography}
+\end{document}
